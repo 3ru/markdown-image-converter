@@ -10,7 +10,7 @@ suite("MermaidRenderer", () => {
 		const browser = await puppeteer.launch({
 			headless: true,
 			args: ["--no-sandbox", "--disable-setuid-sandbox"],
-			executablePath: resolveBrowserExecutablePath(),
+			executablePath: await resolveBrowserExecutablePath(),
 		});
 		const page = await browser.newPage();
 

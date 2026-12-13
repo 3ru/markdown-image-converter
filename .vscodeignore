@@ -15,6 +15,7 @@ vsc-extension-quickstart.md
 .github/**
 tests/*
 dist/styles/**
+dist/render-assets.json*
 images/**
 !images/icon.png
 biome.json

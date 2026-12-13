@@ -1,6 +1,5 @@
-import * as fs from "fs";
-import * as path from "path";
 import type { Page } from "puppeteer-core";
+import { renderAssets } from "./renderAssets";
 import type { RenderPass, RenderPipelineContext } from "./renderPipeline";
 
 const MERMAID_CONTAINER_CLASS = "mic-mermaid";
@@ -30,7 +29,6 @@ interface MermaidRenderSummary {
  * Zenn's remote embed server or arbitrary sleep-based waits.
  */
 export class MermaidRenderer implements RenderPass {
-	private static runtimeScriptPromise: Promise<string> | null = null;
 	public readonly name = "mermaid";
 
 	public createEmbed(source: string): string {
@@ -128,7 +126,7 @@ export class MermaidRenderer implements RenderPass {
 		}
 
 		await page.addScriptTag({
-			content: await this.getRuntimeScript(),
+			content: renderAssets.mermaidScript,
 		});
 
 		const didLoad = await page.evaluate(
@@ -139,27 +137,6 @@ export class MermaidRenderer implements RenderPass {
 		if (!didLoad) {
 			throw new Error("Failed to inject Mermaid runtime");
 		}
-	}
-
-	private async getRuntimeScript(): Promise<string> {
-		if (!MermaidRenderer.runtimeScriptPromise) {
-			MermaidRenderer.runtimeScriptPromise = this.buildRuntimeScript();
-		}
-
-		return MermaidRenderer.runtimeScriptPromise;
-	}
-
-	private async buildRuntimeScript(): Promise<string> {
-		const runtimePath = this.resolveRuntimePath();
-		return fs.promises.readFile(runtimePath, "utf8");
-	}
-
-	private resolveRuntimePath(): string {
-		return path.join(
-			path.dirname(require.resolve("mermaid/package.json")),
-			"dist",
-			"mermaid.min.js",
-		);
 	}
 
 	private escapeHtml(value: string): string {

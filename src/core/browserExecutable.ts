@@ -18,14 +18,16 @@ interface BrowserExecutableResolutionOptions {
 	puppeteerPath?: string | null;
 }
 
-export function resolveBrowserExecutablePath(configuredPath?: string): string {
+export async function resolveBrowserExecutablePath(
+	configuredPath?: string,
+): Promise<string> {
 	return resolveBrowserExecutablePathWith({
 		configuredPath,
 		env: process.env,
 		fileExists: (candidate) => fs.existsSync(candidate),
 		findOnPath: defaultFindOnPath,
 		platform: process.platform,
-		puppeteerPath: getPuppeteerExecutablePath(),
+		puppeteerPath: await getPuppeteerExecutablePath(),
 	});
 }
 
@@ -86,9 +88,9 @@ function normalizeExecutablePath(value?: string | null): string | undefined {
 	return normalizedValue.length > 0 ? normalizedValue : undefined;
 }
 
-function getPuppeteerExecutablePath(): string | undefined {
+async function getPuppeteerExecutablePath(): Promise<string | undefined> {
 	try {
-		return normalizeExecutablePath(puppeteerExecutablePath());
+		return await puppeteerExecutablePath();
 	} catch {
 		return undefined;
 	}

@@ -37,7 +37,7 @@ jobs:
         # Note: Temporarily commented out due to timeout issues on free-tier runners with limited resources
         # os: [ubuntu-latest, windows-latest, macos-latest]
         os: [ubuntu-latest]
-        node-version: [20.x]
+        node-version: [24.x]
         include:
           - os: ubuntu-latest
             xvfb: true
