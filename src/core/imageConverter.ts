@@ -118,6 +118,7 @@ export class ImageConverter {
               margin: 0;
             }
             .render-frame {
+              background-color: #fff;
               display: inline-block;
               padding: ${margin}px;
             }
