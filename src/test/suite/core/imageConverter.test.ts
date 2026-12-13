@@ -1,5 +1,6 @@
 import * as assert from "assert";
 import * as path from "path";
+import sinon from "sinon";
 import { ImageConverter } from "../../../core/imageConverter";
 import {
 	ConversionContext,
@@ -118,6 +119,38 @@ graph TD
 				"Conversion should return Uint8Array buffer",
 			);
 			assert.ok(buffer.length > 0, "Generated buffer should not be empty");
+		});
+
+		test("should export white margins with a dark browser background", async () => {
+			const page = await converter.createPage();
+			const createPage = sinon.stub(converter, "createPage").resolves(page);
+			try {
+				const client = await page.createCDPSession();
+				await client.send("Emulation.setDefaultBackgroundColorOverride", {
+					color: { r: 18, g: 18, b: 18, a: 1 },
+				});
+
+				const session = converter.createSession();
+				const png = await session.convertSection(fixtures.basicSection, {
+					format: "png",
+					resolution: "standard",
+				});
+				const pixel = await page.evaluate(async (base64) => {
+					const image = new Image();
+					image.src = `data:image/png;base64,${base64}`;
+					await image.decode();
+					const context = new OffscreenCanvas(1, 1).getContext("2d");
+					if (!context) {
+						throw new Error("Could not sample the PNG");
+					}
+					context.drawImage(image, 0, 0);
+					return Array.from(context.getImageData(0, 0, 1, 1).data);
+				}, Buffer.from(png).toString("base64"));
+				assert.deepStrictEqual(pixel, [255, 255, 255, 255]);
+			} finally {
+				createPage.restore();
+				await page.close();
+			}
 		});
 
 		test("should handle complex markdown content", async () => {
