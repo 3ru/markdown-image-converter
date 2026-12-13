@@ -1,6 +1,7 @@
 import * as assert from "assert";
 import markdownToHtml from "zenn-markdown-html";
 import { KatexRenderer } from "../../../core/KatexRenderer";
+import { ImageConverter } from "../../../core/imageConverter";
 
 suite("KatexRenderer", () => {
 	let renderer: KatexRenderer;
@@ -30,10 +31,26 @@ suite("KatexRenderer", () => {
 		assert.match(renderedHtml, /class="katex-display"/);
 	});
 
-	test("should inline local KaTeX font assets into the stylesheet", async () => {
-		const styles = await renderer.getStyles();
+	test("should inline local KaTeX font assets into the stylesheet", () => {
+		const styles = renderer.getStyles();
 
 		assert.match(styles, /data:font\/woff2;base64,/);
 		assert.doesNotMatch(styles, /url\(fonts\//);
+	});
+
+	test("should load the main KaTeX font offline", async function () {
+		this.timeout(10000);
+		const page = await new ImageConverter().createPage();
+		try {
+			await page.setOfflineMode(true);
+			await page.addStyleTag({ content: renderer.getStyles() });
+			const loaded = await page.evaluate(async () => {
+				const faces = await document.fonts.load("16px KaTeX_Main");
+				return faces.length > 0;
+			});
+			assert.ok(loaded, "KaTeX_Main did not load");
+		} finally {
+			await page.close();
+		}
 	});
 });

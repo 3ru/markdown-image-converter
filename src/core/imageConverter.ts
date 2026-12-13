@@ -222,7 +222,7 @@ export class ImageConverter {
 		const config = vscode.workspace.getConfiguration(
 			"markdown-image-converter",
 		);
-		const executablePath = resolveBrowserExecutablePath(
+		const executablePath = await resolveBrowserExecutablePath(
 			config.get<string>("executablePath"),
 		);
 

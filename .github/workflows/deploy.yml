@@ -41,10 +41,10 @@ jobs:
           version: 10.15.1
           run_install: false
 
-      - name: Setup Node 20
+      - name: Setup Node 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Validate release metadata
@@ -127,10 +127,10 @@ jobs:
           version: 10.15.1
           run_install: false
 
-      - name: Setup Node 20
+      - name: Setup Node 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Download VSIX artifact
